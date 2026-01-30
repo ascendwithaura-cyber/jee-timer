@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JEE 2026 Aspirant Dashboard</title>
+    <style>
+        /* 1. CSS STYLES (The Look) */
+        :root {
+            --bg-color: #0f172a;
+            --card-color: #1e293b;
+            --text-primary: #f8fafc;
+            --accent-color: #38bdf8;
+            --danger-color: #f43f5e;
+            --success-color: #22c55e;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            width: 100%;
+        }
+        /* Timer Styles */
+        .timer-card {
+            background: var(--card-color);
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            margin-bottom: 2rem;
+            border: 1px solid #334155;
+        }
+        .toggle-btn {
+            background: transparent;
+            border: 2px solid #334155;
+            color: #94a3b8;
+            padding: 8px 16px;
+            margin: 0 5px;
+            cursor: pointer;
+            border-radius: 20px;
+            transition: 0.3s;
+        }
+        .toggle-btn.active {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+            background: rgba(56, 189, 248, 0.1);
+        }
+        .countdown {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .time-box {
+            background: #0f172a;
+            padding: 15px;
+            border-radius: 10px;
+        }
+        .time-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            display: block;
+        }
+        .time-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            color: #64748b;
+        }
+        
+        /* Syllabus Styles */
+        .syllabus-section {
+            background: var(--card-color);
+            padding: 2rem;
+            border-radius: 15px;
+        }
+        .subject-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .topic-btn {
+            background: #0f172a;
+            border: 1px solid #334155;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+        }
+        .status-red { border-left: 5px solid var(--danger-color); }
+        .status-yellow { border-left: 5px solid #eab308; }
+        .status-green { border-left: 5px solid var(--success-color); opacity: 0.7; }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 style="text-align: center;">JEE Aspirant HQ</h1>
+
+    <div class="timer-card">
+        <h2 id="target-title">Target: JEE Mains</h2>
+        <div>
+            <button class="toggle-btn active" onclick="setTarget('MAINS', this)">JEE Mains</button>
+            <button class="toggle-btn" onclick="setTarget('ADVANCED', this)">JEE Advanced</button>
+        </div>
+        
+        <div class="countdown">
+            <div class="time-box"><span class="time-number" id="days">00</span><span class="time-label">Days</span></div>
+            <div class="time-box"><span class="time-number" id="hours">00</span><span class="time-label">Hours</span></div>
+            <div class="time-box"><span class="time-number" id="mins">00</span><span class="time-label">Mins</span></div>
+            <div class="time-box"><span class="time-number" id="secs">00</span><span class="time-label">Secs</span></div>
+        </div>
+        <p style="margin-top: 20px; color: #94a3b8; font-style: italic;">"Dream big, work hard, stay focused."</p>
+    </div>
+
+    <div class="syllabus-section">
+        <h2>Syllabus Tracker (Click to update)</h2>
+        <div class="subject-grid">
+            <button class="topic-btn status-red" onclick="cycleStatus(this)">Physics: Rotational Motion</button>
+            <button class="topic-btn status-red" onclick="cycleStatus(this)">Physics: Electrostatics</button>
+            <button class="topic-btn status-red" onclick="cycleStatus(this)">Maths: Calculus</button>
+            <button class="topic-btn status-red" onclick="cycleStatus(this)">Maths: Vectors 3D</button>
+            <button class="topic-btn status-red" onclick="cycleStatus(this)">Chem: Thermodynamics</button>
+            <button class="topic-btn status-red" onclick="cycleStatus(this)">Chem: Organic GOC</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 2. JAVASCRIPT LOGIC (The Brains)
+
+    // Configuration
+    const DATES = {
+        MAINS: new Date("April 15, 2026 09:00:00").getTime(),
+        ADVANCED: new Date("May 25, 2026 09:00:00").getTime()
+    };
+    let currentTarget = DATES.MAINS;
+
+    // Timer Function
+    function updateTimer() {
+        const now = new Date().getTime();
+        const diff = currentTarget - now;
+
+        if (diff > 0) {
+            document.getElementById("days").innerText = Math.floor(diff / (1000 * 60 * 60 * 24));
+            document.getElementById("hours").innerText = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            document.getElementById("mins").innerText = Math.floor((diff / 1000 / 60) % 60);
+            document.getElementById("secs").innerText = Math.floor((diff / 1000) % 60);
+        }
+    }
+
+    // Toggle Function
+    function setTarget(exam, btnElement) {
+        currentTarget = DATES[exam];
+        document.getElementById("target-title").innerText = "Target: JEE " + exam;
+        
+        // Reset button styles
+        document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+        btnElement.classList.add('active');
+    }
+
+    // Syllabus Status Cycler (Red -> Yellow -> Green)
+    function cycleStatus(btn) {
+        if (btn.classList.contains('status-red')) {
+            btn.className = 'topic-btn status-yellow';
+        } else if (btn.classList.contains('status-yellow')) {
+            btn.className = 'topic-btn status-green';
+        } else {
+            btn.className = 'topic-btn status-red';
+        }
+        // Save to local storage (Simple persistence)
+        saveProgress();
+    }
+
+    // Start the clock
+    setInterval(updateTimer, 1000);
+    updateTimer();
+
+</script>
+</body>
+</html>
